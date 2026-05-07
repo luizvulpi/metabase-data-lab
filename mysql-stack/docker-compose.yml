@@ -1,0 +1,72 @@
+services:
+
+  mysql:
+    image: mysql:8
+    container_name: mysql_db
+    env_file:
+      - .env
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: ${MYSQL_DATABASE}
+      MYSQL_USER: ${MYSQL_USER}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+    volumes:
+      - mysql_data:/var/lib/mysql
+    ports:
+      - "3306:3306"
+    networks:
+      data_network:
+        aliases:
+          - mysql
+    restart: always
+
+  postgres:
+    image: postgres:15
+    container_name: metabase_postgres
+    env_file:
+      - .env
+    environment:
+      POSTGRES_DB: ${MB_DB_NAME}
+      POSTGRES_USER: ${MB_DB_USER}
+      POSTGRES_PASSWORD: ${MB_DB_PASS}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    networks:
+      data_network:
+        aliases:
+          - postgres
+    restart: always
+
+  metabase:
+    image: metabase/metabase
+    container_name: metabase_mysql
+    env_file:
+      - .env
+    ports:
+      - "${METABASE_PORT}:3000"
+    depends_on:
+      - mysql
+      - postgres
+    environment:
+      MB_DB_TYPE: postgres
+      MB_DB_DBNAME: ${MB_DB_NAME}
+      MB_DB_PORT: ${MB_DB_PORT}
+      MB_DB_USER: ${MB_DB_USER}
+      MB_DB_PASS: ${MB_DB_PASS}
+      MB_DB_HOST: postgres
+    networks:
+      data_network:
+        aliases:
+          - metabase_mysql
+    restart: always
+
+volumes:
+  mysql_data:
+  postgres_data:
+
+networks:
+  data_network:
+    external: true
+    name: data_network

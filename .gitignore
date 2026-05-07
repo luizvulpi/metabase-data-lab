@@ -1,0 +1,23 @@
+# Environment
+.env
+
+# Docker
+volumes/
+*.log
+
+# VSCode
+.vscode/
+
+# Python
+__pycache__/
+*.pyc
+
+# Database
+*.db
+
+# Backups
+backups/
+
+# Temporary
+tmp/
+temp/
